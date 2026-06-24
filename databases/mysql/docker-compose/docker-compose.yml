@@ -1,0 +1,50 @@
+############################################################
+# MySQL + phpMyAdmin Stack (Local Development)
+#
+# This Compose file starts a minimal local database environment:
+# - mysql: MySQL server exposed on MYSQL_PORT for host access
+# - phpmyadmin: web UI exposed on PHPMYADMIN_PORT
+#
+# The top-level `name` defines the Compose project namespace.
+# Named volumes persist database files.
+############################################################
+
+name: mysql_basic
+
+services:
+  mysql:
+    image: ${MYSQL_IMAGE:-mysql:latest}
+    container_name: ${MYSQL_CONTAINER_NAME:-mysql-server}
+    restart: unless-stopped
+    command: --bind-address=0.0.0.0
+
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  phpmyadmin:
+    image: ${PHPMYADMIN_IMAGE:-phpmyadmin:latest}
+    container_name: ${PHPMYADMIN_CONTAINER_NAME:-phpmyadmin}
+    restart: unless-stopped
+
+    depends_on:
+      - mysql
+
+    environment:
+      PMA_HOST: ${PMA_HOST:-mysql}
+      PMA_PORT: ${PMA_PORT:-3306}
+      PMA_ARBITRARY: ${PMA_ARBITRARY:-1}
+
+    ports:
+      - "${PHPMYADMIN_PORT:-8887}:80"
+
+volumes:
+  mysql_data:
